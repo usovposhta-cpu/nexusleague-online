@@ -28,3 +28,10 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
  }
 }))
 document.querySelectorAll('details,.end,.tabs').forEach(el=>observer.observe(el))
+fetch('https://api.github.com/repos/usovposhta-cpu/nexusleague-online/releases/latest',{referrerPolicy:'no-referrer'})
+ .then(response=>response.json()).then(data=>{
+ const file=data.assets?.find(asset=>asset.name==='NEXUS-League.exe')
+ if(!file || !/^v\d+\.\d+\.\d+$/.test(data.tag_name))return
+ document.querySelector('#release').textContent=data.tag_name+' / '+Math.round(file.size/1e6)+' МБ'
+ if(/^sha256:[0-9a-f]{64}$/i.test(file.digest)) document.querySelector('code').textContent=data.tag_name+' · '+file.digest
+}).catch(()=>{})
